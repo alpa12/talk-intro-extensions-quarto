@@ -1,0 +1,232 @@
+---
+title: "Introduction aux extensions Quarto"
+author: "Alexandre Parent"
+date: 2026-08-20
+lang: fr
+format:
+  clean-revealjs: default
+filters:
+  - cascade
+  - revealjs-progress-bar
+---
+
+## Plan de la présentation {.progress-overview}
+
+# Introduction {data-progress-label="Intro"}
+
+## Pourquoi je m'intéresse aux extensions Quarto
+
+- Rédaction de notes de cours en Quarto Revealjs
+- Besoin d'automatiser plusieurs éléments de mes présentations
+- Ajout de fonctionnalités selon mes idées
+
+## Un problème déjà connu
+
+### Problème
+
+- Les fonctionnalités existantes ne sont pas suffisantes.
+- Besoin d’une fonctionnalité hautement spécifique.
+- Une opération complexe est répétée plusieurs fois.
+
+::: fragment
+### Solution
+
+- **Écrire des fonctions** pour créer des nouvelles fonctionnalités ou éviter la répétition.
+- **Packager ces fonctions** pour partager et réutiliser.
+
+:::
+
+## De `R` à `Quarto`
+
+- Les **fonctions `R`** deviennent des **filtres `Lua`**.
+- Les **packages `R`** deviennent des **extensions `Quarto`**.
+
+::: {.callout-tip .fragment}
+Pas besoin de créer des extensions Quarto pour chaque fonction. On peut créer un filtre Lua pour nos besoins, puis le partager par une extension si nécessaire.
+:::
+
+## Exemples
+
+:::: columns
+::: column
+
+### Problème
+
+- Je veux que les années soient dynamiques dans mes notes de cours
+- Je veux créer automatiquement une slide de rappel
+- Je veux ajouter une barre de progression à mes présentations RevealJS
+
+:::
+
+::: {.column .fragment}
+
+### Solution
+
+- Créer un **shortcode** pour insérer des années dynamiques.
+- Créer un **filtre** pour créer automatiquement des slides de rappel.
+- Créer un **plugin Revealjs** pour ajouter la barre de progression.
+
+:::
+::::
+
+## Exemple simple de filtre Lua
+
+> Ma compagnie demande d'ajouter le symbole ™ à chaque fois qu'elle est nommée. Comment automatiser?
+
+::: fragment
+```lua
+function Str(el)
+  if el.text == "MyCompany" then
+    el.text = el.text .. "™"
+  end
+  return el
+end
+```
+:::
+
+# Principes des extensions {data-progress-label="Principes"}
+
+## Types d'extensions
+
+:::: columns
+::: column
+- **Shortcodes** : Macros pour insérer du contenu réutilisable
+- **Filters** : Transformations de l'arbre de document
+- Articles
+- Custom Formats
+:::
+
+::: column
+- **Revealjs Plugins** : Extensions pour les présentations Revealjs
+- Project Types
+- Starter Templates
+- Metadata
+- Brand
+- Engine
+:::
+::::
+
+Les trois types en gras utilisent des filtres `Lua`.
+
+## Lua
+
+::: incremental
+- Un langage comme les autres
+- Choisi par Pandoc pour sa portabilité et sa performance
+  - Pandoc inclut un interpréteur Lua
+- Les filtres Lua sont des fonctions qui transforment *l’arbre de document Pandoc*
+- Personnellement, j'utilise les LLMs pour programmer en Lua
+- Voir <https://quarto.org/docs/extensions/lua.html#learning-lua>
+
+:::
+
+## Génération de document Quarto
+
+![](assets/generation-quarto.png)
+
+## Abstract Syntax Tree
+
+![](assets/ast.png)
+
+## Dans l'exemple
+
+```lua
+function Str(el)
+  if el.text == "MyCompany" then
+    el.text = el.text .. "™"
+  end
+  return el
+end
+```
+
+- La fonction s'applique à tous les *strings*
+- Elle prend le *string* comme entrée
+- Retourne le *string* modifié en sortie
+
+## Aller plus loin
+
+Pour mieux comprendre ces concepts, je recommande ces ressources :
+
+- <https://www.youtube.com/watch?v=u9ev3mvC-p0>
+- <https://quarto.org/docs/extensions/lua.html>
+- <https://opensource.posit.co/blog/2025-10-27_conf-workshops-materials/>
+
+# Mise en application
+
+## Chercher des extensions
+
+<https://quarto.org/docs/extensions/>
+
+![](assets/quarto-extensions-quarto.png)
+
+---
+
+<https://m.canouil.dev/quarto-extensions/>
+
+![](assets/quarto-extensions-mcanouil.png)
+
+
+## Installer
+
+```text
+quarto add owner/extension
+```
+
+- Installe l’extension dans le projet
+  - Conceptuellement identique à `ctrlv`
+- Le nouveau dossier créé doit être versionné dans git
+- L'extension a un numéro de version et peut être mise à jour
+
+---
+
+```text
+% quarto add alpa12/revealjs-progress-bar
+
+Quarto extensions may execute code when documents are rendered. If
+you do not trust the authors of the extension, we recommend that
+you do not install or use the extension.
+? Do you trust the authors of this extension (Y/n) › Yes
+[✓] Downloading
+[✓] Unzipping
+    Found 1 extension.
+
+The following changes will be made:
+Revealjs Progress Bar   [Install]   0.3.3 (filter)
+? Would you like to continue (Y/n) › Yes
+```
+
+
+## Utiliser
+
+``` {.yaml code-line-numbers="|8-12"}
+---
+title: "Introduction aux extensions Quarto"
+author: "Alexandre Parent"
+date: 2026-08-20
+lang: fr
+format:
+  revealjs: default
+filters:
+  - revealjs-progress-bar
+progress-bar:
+  show-slide-numbers: true
+---
+```
+
+## Extensions à connaître
+
+- https://github.com/EmilHvitfeldt
+  - quarto-revealjs-editable
+  - quarto-diagrams
+  - quarto-timeline
+- https://github.com/mcanouil
+  - cascade
+- r-wasm/quarto-live
+- grantmcdermott/quarto-revealjs-clean
+- parmsam/quarto-subtitles
+
+##
+
+::: r-fit-text
+Des questions?
+:::
